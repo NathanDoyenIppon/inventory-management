@@ -22,6 +22,9 @@
           <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
+          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+            {{ t('nav.restocking') }}
+          </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
             Reports
           </router-link>
@@ -209,6 +212,13 @@ body {
   margin-right: 1rem;
 }
 
+/* Keep the language and profile buttons on one line (CJK text wraps per character otherwise) */
+.nav-container > .language-switcher,
+.nav-container > .profile-menu {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .logo {
   display: flex;
   align-items: baseline;
@@ -220,9 +230,12 @@ body {
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.025em;
+  /* Japanese has no spaces: without this the title breaks after each character */
+  white-space: nowrap;
 }
 
 .subtitle {
+  white-space: nowrap;
   font-size: 0.813rem;
   color: #64748b;
   font-weight: 400;
@@ -244,6 +257,14 @@ body {
   border-radius: 6px;
   transition: all 0.2s ease;
   position: relative;
+  white-space: nowrap;
+}
+
+/* 7 tabs (Restocking added) plus Japanese labels do not fit at 1280px with the default padding */
+@media (max-width: 1440px) {
+  .nav-tabs a {
+    padding: 0.625rem 0.875rem;
+  }
 }
 
 .nav-tabs a:hover {
