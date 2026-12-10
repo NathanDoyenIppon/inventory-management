@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,26 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    // Restocking orders placed from the Restocking tab
+    submittedOrders: {
+      title: 'Submitted Orders',
+      empty: 'No submitted orders yet',
+      loadError: 'Failed to load submitted orders',
+      days: '{count} days',
+      table: {
+        orderId: 'Order ID',
+        submitted: 'Submitted',
+        suppliers: 'Suppliers',
+        items: 'Items',
+        total: 'Total',
+        leadTime: 'Lead Time',
+        expectedDelivery: 'Expected Delivery',
+        status: 'Status'
+      },
+      status: {
+        submitted: 'Submitted'
+      }
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -185,6 +206,52 @@ export default {
       change: 'Change',
       trend: 'Trend',
       period: 'Period'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget to get recommended purchases, then place a restocking order. Global filters do not apply to this page.',
+    budgetLabel: 'Budget',
+    budgetSliderLabel: 'Restocking budget',
+    maxBudget: 'Maximum: {amount}',
+    summary: {
+      budget: 'Budget',
+      recommendedSpend: 'Recommended Spend',
+      remainingBudget: 'Remaining Budget',
+      longestLeadTime: 'Longest Lead Time'
+    },
+    recommendedItems: 'Recommended Items',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      trend: 'Trend',
+      supplier: 'Supplier',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    partial: 'Partial',
+    partialHint: 'Shortfall: {shortfall}',
+    days: '{count} days',
+    emptyBudget: 'Move the slider to set a budget',
+    nothingToRestock: 'Nothing to restock: no open shortfalls.',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    retry: 'Retry',
+    confirmation: {
+      title: 'Order submitted',
+      orderId: 'Order ID',
+      total: 'Total',
+      leadTime: 'Lead time',
+      expectedDelivery: 'Expected delivery',
+      viewInOrders: 'View in Orders'
+    },
+    errors: {
+      load: 'Failed to load restocking recommendations',
+      order: 'Failed to place order'
     }
   },
 
