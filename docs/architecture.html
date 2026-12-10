@@ -83,7 +83,7 @@
   <div class="card">
     <svg viewBox="0 0 960 372" role="img" aria-labelledby="archTitle archDesc">
       <title id="archTitle">System architecture diagram</title>
-      <desc id="archDesc">The Vue 3 client on port 3000 sends HTTP GET requests through its api.js axios module to the FastAPI server on port 8001. FastAPI reads Python lists loaded at startup from seven JSON files.</desc>
+      <desc id="archDesc">The Vue 3 client on port 3000 sends HTTP GET and POST requests through its api.js axios module to the FastAPI server on port 8001. FastAPI reads Python lists loaded at startup from seven JSON files.</desc>
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
@@ -101,7 +101,7 @@
 
         <rect x="28" y="150" width="254" height="52" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
         <text x="42" y="172" font-weight="600">Views (vue-router)</text>
-        <text x="42" y="190" fill="#64748b" font-size="11.5">Dashboard, Inventory, Orders, Demand, Spending, Reports</text>
+        <text x="42" y="190" fill="#64748b" font-size="11.5">Dashboard, Inventory, Orders, Demand, Restocking...</text>
 
         <rect x="28" y="216" width="254" height="52" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
         <text x="42" y="238" font-weight="600">Components</text>
@@ -154,7 +154,7 @@
 
       <!-- Arrows -->
       <line x1="284" y1="104" x2="369" y2="104" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
-      <text x="326" y="96" font-size="10.5" fill="#64748b" text-anchor="middle">HTTP GET</text>
+      <text x="326" y="96" font-size="10.5" fill="#64748b" text-anchor="middle">HTTP</text>
       <text x="326" y="124" font-size="10.5" fill="#64748b" text-anchor="middle">JSON</text>
       <line x1="591" y1="176" x2="676" y2="176" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
       <text x="633" y="168" font-size="10.5" fill="#64748b" text-anchor="middle">reads</text>
@@ -191,7 +191,7 @@
     <div class="card">
       <h3>Tests and tooling</h3>
       <ul>
-        <li><span>pytest + TestClient</span><span>40 backend tests, 3 files</span></li>
+        <li><span>pytest + TestClient</span><span>77 backend tests, 4 files</span></li>
         <li><span>httpx, pytest-cov</span><span>dev dependencies</span></li>
         <li><span>Frontend tests</span><span>none found</span></li>
         <li><span>Claude Code config</span><span>.claude/ agents, skills, hooks</span></li>
@@ -206,7 +206,7 @@
   <p class="lead">What happens when a view loads or a filter changes.</p>
   <div class="card">
     <ol class="flow">
-      <li><div><strong>Startup (backend)</strong><span><code>mock_data.py</code> reads the seven JSON files once and keeps them as Python lists and dicts. Restarting the server reloads them; nothing is written back.</span></div></li>
+      <li><div><strong>Startup (backend)</strong><span><code>mock_data.py</code> reads the seven JSON files once and keeps them as Python lists and dicts. Restarting the server reloads them; nothing is written back. Submitted restocking orders are the only data added at runtime.</span></div></li>
       <li><div><strong>Filter state (frontend)</strong><span>Four shared refs in <code>useFilters.js</code> (period, warehouse, category, order status) live at module level, so every component sees the same values. <code>getCurrentFilters()</code> maps the period to a <code>month</code> parameter.</span></div></li>
       <li><div><strong>Request</strong><span>A view calls a method in <code>api.js</code>, which appends only non-<code>all</code> filters as query parameters and sends an axios GET to <code>http://localhost:8001/api/...</code>. The Dashboard issues four calls (summary, orders, inventory, backlog).</span></div></li>
       <li><div><strong>Filtering</strong><span>The FastAPI handler runs <code>apply_filters</code> (warehouse, category, status, exact or case-insensitive match) and <code>filter_by_month</code> (a month such as <code>2025-03</code> or a quarter such as <code>Q1-2025</code>, matched against <code>order_date</code>).</span></div></li>
@@ -225,13 +225,15 @@
       <tbody>
         <tr><td><code>/</code></td><td>Dashboard</td><td><code>/api/dashboard/summary</code>, <code>/api/orders</code>, <code>/api/inventory</code>, <code>/api/backlog</code></td><td>warehouse, category, status, month</td></tr>
         <tr><td><code>/inventory</code></td><td>Inventory</td><td><code>/api/inventory</code></td><td>warehouse, category</td></tr>
-        <tr><td><code>/orders</code></td><td>Orders</td><td><code>/api/orders</code></td><td>warehouse, category, status, month</td></tr>
+        <tr><td><code>/orders</code></td><td>Orders</td><td><code>/api/orders</code>, <code>/api/restocking/orders</code> (Submitted Orders card)</td><td>warehouse, category, status, month on orders; none on submitted orders</td></tr>
         <tr><td><code>/demand</code></td><td>Demand</td><td><code>/api/demand</code>, <code>/api/inventory</code></td><td>none on demand</td></tr>
+        <tr><td><code>/restocking</code></td><td>Restocking</td><td><code>/api/restocking/recommendations</code>, <code>POST /api/restocking/orders</code></td><td>none (budget only)</td></tr>
         <tr><td><code>/spending</code></td><td>Spending</td><td><code>/api/spending/summary</code>, <code>/monthly</code>, <code>/categories</code>, <code>/transactions</code>, <code>/api/orders</code></td><td>none</td></tr>
         <tr><td><code>/reports</code></td><td>Reports</td><td><code>/api/reports/quarterly</code>, <code>/api/reports/monthly-trends</code></td><td>none</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="lead" style="margin-top:12px">Restocking: the budget slider calls <code>GET /api/restocking/recommendations?budget=</code>, which fills the budget greedily in urgency order (increasing, stable, decreasing trend, then forecast growth) from <code>demand_forecasts.json</code> (stock, unit cost, lead time and supplier per SKU). <code>POST /api/restocking/orders</code> recomputes costs server-side, rejects quantities above the open shortfall or totals above the budget, and stores the order in memory with its lead time (longest line) and a UTC expected delivery date. It is the only endpoint that mutates state, and the data is lost on restart.</p>
   <p class="lead" style="margin-top:12px">Also exposed by the backend: <code>GET /</code> (health message), <code>GET /api/inventory/{id}</code>, <code>GET /api/orders/{id}</code>, and interactive docs at <code>/docs</code>.</p>
 </section>
 
@@ -240,7 +242,7 @@
   <p class="lead">Observed while reading the source; worth checking before relying on these areas.</p>
   <div class="card">
     <ul class="notes">
-      <li><span class="tag bad">Mismatch</span> <code>api.js</code> defines calls to <code>/api/tasks</code> (GET, POST, PATCH, DELETE) and <code>/api/purchase-orders</code> (POST, GET). No such routes exist in <code>main.py</code>, and no component calls these methods. The <code>PurchaseOrder</code> models and <code>purchase_orders.json</code> (empty) are only used to compute <code>has_purchase_order</code> on <code>/api/backlog</code>.</li>
+      <li><span class="tag bad">Mismatch</span> <code>api.js</code> defines calls to <code>/api/tasks</code> (GET, POST, PATCH, DELETE) and <code>/api/purchase-orders</code> (POST, GET). No such routes exist in <code>main.py</code>. <code>App.vue</code> calls <code>getTasks()</code> on load, which returns a 404 (console error on every page); no component calls the purchase-order methods. The <code>PurchaseOrder</code> models and <code>purchase_orders.json</code> (empty) are only used to compute <code>has_purchase_order</code> on <code>/api/backlog</code>.</li>
       <li><span class="tag warn">Unrouted</span> <code>views/Backlog.vue</code> is not registered in <code>main.js</code> and is not imported anywhere. Backlog data only reaches the UI through the Dashboard.</li>
       <li><span class="tag warn">Hardcoded URL</span> The API base URL is hardcoded in <code>api.js</code>, and <code>Reports.vue</code> bypasses <code>api.js</code> with its own axios calls to <code>http://localhost:8001</code>.</li>
       <li><span class="tag warn">Filters</span> Month matching is a substring test on <code>order_date</code>. Quarter logic is duplicated in <code>QUARTER_MAP</code> and in <code>/api/reports/quarterly</code>. <code>total_backlog_items</code> in the dashboard summary ignores all filters.</li>
